@@ -1,0 +1,63 @@
+"""Paso 4: entrena y evalúa. Dos experimentos:
+ A) Global: división por GRUPO (campaña) para evitar fuga de datos.
+ B) Generalización: entrena sin filas peruanas, prueba solo en peruanas.
+Uso: python src/04_modelos.py
+"""
+import json
+
+import pandas as pd
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import f1_score, precision_score, recall_score
+from sklearn.model_selection import GroupShuffleSplit
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+df = pd.read_csv("data/processed/dataset.csv")
+X_cols = [c for c in df.columns if c not in ("host", "y", "peru", "grupo")]
+
+
+def modelos():
+    m = {
+        "logreg": make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000, class_weight="balanced")),
+        "random_forest": RandomForestClassifier(n_estimators=300, class_weight="balanced",
+                                                random_state=42, n_jobs=-1),
+    }
+    try:
+        from xgboost import XGBClassifier
+        m["xgboost"] = XGBClassifier(n_estimators=300, max_depth=6, learning_rate=0.1,
+                                     eval_metric="logloss", random_state=42)
+    except ImportError:
+        print("xgboost no instalado: se omite.")
+    return m
+
+
+def metricas(y, p):
+    return {"precision": float(precision_score(y, p, zero_division=0)),
+            "recall": float(recall_score(y, p, zero_division=0)),
+            "f1": float(f1_score(y, p, zero_division=0)), "n": int(len(y))}
+
+
+res = {"A_global_por_grupo": {}, "B_generalizacion_peru": {}}
+
+gss = GroupShuffleSplit(n_splits=1, test_size=0.2, random_state=42)
+tr, te = next(gss.split(df, df["y"], groups=df["grupo"]))
+for nombre, m in modelos().items():
+    m.fit(df.iloc[tr][X_cols], df.iloc[tr]["y"])
+    res["A_global_por_grupo"][nombre] = metricas(df.iloc[te]["y"], m.predict(df.iloc[te][X_cols]))
+
+train, test = df[df["peru"] == 0], df[df["peru"] == 1]
+if len(test):
+    for nombre, m in modelos().items():
+        m.fit(train[X_cols], train["y"])
+        p = m.predict(test[X_cols])
+        r = metricas(test["y"], p)
+        r["n_phishing_peru"] = int((test["y"] == 1).sum())
+        r["falsos_positivos_legitimos_peru"] = int(((p == 1) & (test["y"] == 0)).sum())
+        res["B_generalizacion_peru"][nombre] = r
+else:
+    print("AVISO: no hay filas peruanas para el experimento B.")
+
+with open("results/metricas.json", "w", encoding="utf-8") as f:
+    json.dump(res, f, indent=2, ensure_ascii=False)
+print(json.dumps(res, indent=2, ensure_ascii=False))

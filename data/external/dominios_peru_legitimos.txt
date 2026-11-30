@@ -1,0 +1,14 @@
+# Dominios legítimos peruanos (semilla). VERIFICAR cada uno a mano antes de usar y ampliar la lista.
+viabcp.com
+interbank.pe
+bbva.pe
+scotiabank.com.pe
+banbif.com.pe
+yape.com.pe
+sunat.gob.pe
+sunarp.gob.pe
+reniec.gob.pe
+essalud.gob.pe
+indecopi.gob.pe
+serpost.com.pe
+gob.pe
