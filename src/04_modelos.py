@@ -13,9 +13,10 @@ from sklearn.model_selection import GroupShuffleSplit
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-df = pd.read_csv("data/processed/dataset.csv")
-X_cols = [c for c in df.columns if c not in ("host", "y", "peru", "grupo")]
-
+df = pd.read_csv("data/processed/dataset.csv", low_memory=False)
+X_cols = [c for c in df.columns if c not in ("host", "y", "peru", "grupo", "pais")]
+ctrl = df[df["pais"].notna()].copy()   # controles: solo se usan para prueba
+df = df[df["pais"].isna()].copy()
 
 def modelos():
     m = {
@@ -39,7 +40,7 @@ def metricas(y, p):
             "f1": float(f1_score(y, p, zero_division=0)), "n": int(len(y))}
 
 
-res = {"A_global_por_grupo": {}, "B_generalizacion_peru": {}}
+res = {"A_global_por_grupo": {}, "B_generalizacion_peru": {}, "C_control_falsos_positivos": {}}
 
 gss = GroupShuffleSplit(n_splits=1, test_size=0.2, random_state=42)
 tr, te = next(gss.split(df, df["y"], groups=df["grupo"]))
@@ -60,9 +61,14 @@ if len(test):
             if y_real != y_pred:
                 errores.append({"modelo": nombre, "host": h, "real": int(y_real), "pred": int(y_pred)})
         res["B_generalizacion_peru"][nombre] = r
+        legit_pe = test[test["y"] == 0]
+        ctl = {"peru": float((m.predict(legit_pe[X_cols]) == 1).mean())}
+        for pais, g in ctrl.groupby("pais"):
+            ctl[pais] = float((m.predict(g[X_cols]) == 1).mean())
+        res["C_control_falsos_positivos"][nombre] = ctl
 else:
     print("AVISO: no hay filas peruanas para el experimento B.")
-    
+
 pd.DataFrame(errores).to_csv("results/errores_B.csv", index=False)
 
 with open("results/metricas.json", "w", encoding="utf-8") as f:

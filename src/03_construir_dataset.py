@@ -31,14 +31,15 @@ else:
     ph["peru"] = ph["host"].map(candidata_peru).astype(int)
     print("AVISO: usando candidatas automáticas (sin validar a mano).")
 
-lg = pd.read_csv(a.legitimos)[["host", "peru"]]
+lg = pd.read_csv(a.legitimos)[["host", "peru", "pais"]]
 lg["y"] = 0
 
 df = pd.concat([ph[["host", "y", "peru"]], lg], ignore_index=True).drop_duplicates("host")
+df["pais"] = df["pais"].fillna("")
 feats = pd.DataFrame([features_host(h) for h in df["host"]])
 df = pd.concat([df.reset_index(drop=True), feats], axis=1)
 df["grupo"] = df["host"].map(grupo)
 
 df.to_csv("data/processed/dataset.csv", index=False)
-print(df.groupby(["y", "peru"]).size().rename("filas"))
+print(df.groupby(["y", "peru", "pais"]).size().rename("filas"))
 print(f"Grupos distintos: {df['grupo'].nunique()}")

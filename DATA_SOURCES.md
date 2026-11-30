@@ -4,10 +4,10 @@ Completar una fila por cada descarga. Sin esto el estudio no es reproducible.
 
 | Fuente | Archivo | Fecha de descarga | Versión/checksum | Licencia o términos | Notas |
 |---|---|---|---|---|---|
-| Phishing.Database | phishing-links-ACTIVE.txt | AAAA-MM-DD | (versión mostrada en la página) | MIT (verificar en su repo) | Solo enlaces activos el día de la descarga |
-| Phishing.Database | phishing-links-ACTIVE.txt | 2026-11-DD | Versión que mostraba la página ese día | MIT | Solo enlaces activos el día de la descarga. 789 054 URLs, 436 843 hosts únicos || OpenPhish (feed comunitario) | (anotar) | AAAA-MM-DD | n/a | REVISAR términos de uso | No redistribuir URLs crudas si los términos lo limitan |
-| Tranco | tranco.csv | 2026-11-DD | Lista 648JX | Revisar en tranco-list.eu | Se usan solo las primeras 50 000 filas, más hasta 300 dominios .pe |
-| Semilla peruana | data/external/dominios_peru_legitimos.txt | AAAA-MM-DD | n/a | Elaboración propia | Verificar a mano cada dominio |
+| Phishing.Database | phishing-links-ACTIVE.txt | 2026-11-DD | Versión que mostraba la página ese día | MIT | Solo enlaces activos el día de la descarga. 789 054 URLs, 436 843 hosts únicos |
+| Phishing.Database | ALL-phishing-links.tar.gz | pendiente | pendiente | MIT | Dio error 503; reintentar |
+| Tranco | tranco.csv | 2026-11-DD | Lista 648JX | Revisar en tranco-list.eu | Se usan las primeras 50 000 filas, hasta 300 dominios .pe y 300 por cada control (.cl, .co, .mx, .ar) |
+| Semilla peruana | data/external/dominios_peru_legitimos.txt | 2026-11-DD | n/a | Elaboración propia | Verificar a mano cada dominio |
 
 ## Limitaciones conocidas (para la sección del artículo)
 
@@ -19,3 +19,4 @@ Completar una fila por cada descarga. Sin esto el estudio no es reproducible.
 - Hosts de BBVA o Scotiabank sin señal explícita de Perú quedan fuera del subconjunto peruano, aunque algunos podrían ser de Perú.
 - Los legítimos peruanos se definen por terminar en .pe, mientras que el phishing peruano se define por imitar una marca; el modelo podría aprender parte de esa diferencia.
 - Los legítimos de entrenamiento (top 50 000 de Tranco) son dominios muy populares y cortos, distintos a un dominio .pe promedio; esto puede inflar los falsos positivos en Perú.
+- Validez del control: las medianas de ranking de los dominios de control (.ar 106 879, .cl 124 925, .co 122 317, .mx 116 142) están a menos de 10 % de la de los .pe (114 080).
