@@ -26,7 +26,8 @@ def modelos():
     try:
         from xgboost import XGBClassifier
         m["xgboost"] = XGBClassifier(n_estimators=300, max_depth=6, learning_rate=0.1,
-                                     eval_metric="logloss", random_state=42)
+                                     eval_metric="logloss", random_state=42,
+                                     scale_pos_weight=(df["y"] == 0).sum() / (df["y"] == 1).sum())
     except ImportError:
         print("xgboost no instalado: se omite.")
     return m
@@ -47,6 +48,7 @@ for nombre, m in modelos().items():
     res["A_global_por_grupo"][nombre] = metricas(df.iloc[te]["y"], m.predict(df.iloc[te][X_cols]))
 
 train, test = df[df["peru"] == 0], df[df["peru"] == 1]
+errores = []
 if len(test):
     for nombre, m in modelos().items():
         m.fit(train[X_cols], train["y"])
@@ -54,9 +56,14 @@ if len(test):
         r = metricas(test["y"], p)
         r["n_phishing_peru"] = int((test["y"] == 1).sum())
         r["falsos_positivos_legitimos_peru"] = int(((p == 1) & (test["y"] == 0)).sum())
+        for h, y_real, y_pred in zip(test["host"], test["y"], p):
+            if y_real != y_pred:
+                errores.append({"modelo": nombre, "host": h, "real": int(y_real), "pred": int(y_pred)})
         res["B_generalizacion_peru"][nombre] = r
 else:
     print("AVISO: no hay filas peruanas para el experimento B.")
+    
+pd.DataFrame(errores).to_csv("results/errores_B.csv", index=False)
 
 with open("results/metricas.json", "w", encoding="utf-8") as f:
     json.dump(res, f, indent=2, ensure_ascii=False)

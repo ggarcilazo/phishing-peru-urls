@@ -9,12 +9,15 @@ Sin asesor, esto es lo que sostiene la metodología. Anoten cada criterio con fe
 | D-003 | 2026-11-30 | División train/test por grupo de campaña | Evita fuga de datos entre variantes casi idénticas | Giovanni |
 | D-004 | 2026-11-30 | Las marcas peruanas definen el subconjunto pero NO son feature | Evita circularidad en el experimento de generalización | Giovanni |
 | D-005 | 2026-11-30 | Filtro de candidatas peruanas por reglas: marcas fuertes por subcadena, marcas cortas como palabra completa, BBVA/Scotiabank solo con señal de Perú, y `.pe` ya no cuenta por sí solo | El filtro simple daba 930 hosts con mucho ruido (plin en "ziplin", dominios .pe alojando phishing de Facebook). Tras ajustar quedaron 121; marcas cortas pegadas a otras letras se aceptan solo si el host trae una señal peruana (zonasegura, peru, reactiva) | Gio |
-| D-006 | 2026-11-30 | Criterio de etiquetado: 1 = el host imita a una entidad peruana; 0 = no; ? = duda | Evita que cada uno etiquete con su propio criterio | Giovanni |
-
+| D-006 | 2026-11-30 | Criterio de etiquetado: 1 = el host imita a una entidad peruana; 0 = no; ? = duda | Criterio de etiquetado: 1 = el host imita a una entidad o servicio peruano (no importa la extensión del dominio); 0 = no lo imita o es el sitio oficial; ? = no se puede saber solo con el host. | Giovanni |
+| D-007 | 2026-11-30 | Se quita "www." del host antes de calcular features; se elimina la feature empieza_www | Los legítimos de Tranco no traen www. y el phishing sí; el modelo aprendería eso en vez de señales reales | Giovanni |
+| D-008 | 2026-11-30 | De los legítimos peruanos de Tranco se excluyen hosts de apuestas, transmisión pirata y contenido adulto (lista EXCLUIR en 02_preparar_legitimos.py) | No son phishing, pero tampoco sitios de reputación clara; contarlos como "legítimos" distorsionaría los falsos positivos | Gio |
+| D-009 | 2026-11-30 | XGBoost con scale_pos_weight (proporción de legítimos entre phishing) | Sin esto, XGBoost marcaba 198 de 296 dominios peruanos legítimos como phishing, mientras logreg y random forest ya compensaban el desbalance con class_weight | Giovanni |
 
 ## Pendientes por decidir
 
-- Tamaño de la lista de legítimos (top 50 000 por defecto).
-- Si se ampliará la lista de dominios peruanos legítimos (hoy son solo 13, así que los falsos positivos en Perú se medirán con muy poca muestra).
+- Grupo de control de dominios .cl, .co, .mx y .ar para separar el efecto "Perú" del efecto "dominio regional poco conocido".
+- Revisar la lista EXCLUIR de legítimos peruanos (por ejemplo, programateapuesto.pe y ganaconprimax.com.pe).
+- Criterio final para los casos con etiqueta "?" tras comparar las revisiones de Gio y su compañero.
 
 

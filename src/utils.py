@@ -84,6 +84,7 @@ def es_ip(h: str) -> int:
 
 def features_host(h: str) -> dict:
     """Features calculadas SOLO sobre el hostname (decisión D-001 en docs/DECISIONES.md)."""
+    h = h[4:] if h.startswith("www.") else h   # D-007: quitar www. para no filtrar la etiqueta
     ext = _EXT(h)
     n_dig = sum(c.isdigit() for c in h)
     etiquetas = h.split(".")
@@ -101,5 +102,4 @@ def features_host(h: str) -> dict:
         "hosting_compartido": int(ext.registered_domain in HOSTING_COMPARTIDO),
         "n_palabras_sospechosas": sum(p in h for p in PALABRAS),
         "etiqueta_mas_larga": max(len(x) for x in etiquetas),
-        "empieza_www": int(h.startswith("www.")),
     }
