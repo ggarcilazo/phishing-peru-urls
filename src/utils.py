@@ -8,10 +8,18 @@ import tldextract
 # Sin descargas de red: usa la copia de la Public Suffix List incluida en el paquete.
 _EXT = tldextract.TLDExtract(suffix_list_urls=())
 
-# Marcas peruanas para DEFINIR el subconjunto candidato (no se usan como feature del modelo).
-MARCAS_PE = ["viabcp", "bcp", "interbank", "bbva", "scotiabank", "banbif", "yape",
-             "plin", "sunat", "sunarp", "reniec", "essalud", "pagoefectivo",
-             "indecopi", "serpost", "olva"]
+# Marcas peruanas específicas: coincidencia por subcadena
+MARCAS_PE_FUERTES = ["viabcp", "interbank", "pagoefectivo", "banbif", "sunat",
+                     "sunarp", "reniec", "essalud", "indecopi", "serpost"]
+# Marcas cortas: solo como palabra completa (evita "plin" dentro de "vviplinkk")
+MARCAS_PE_CORTAS = ["bcp", "yape", "plin", "olva"]
+# Multinacionales: solo cuentan si hay otra señal de Perú en el host
+MARCAS_MULTINACIONALES = ["bbva", "scotiabank"]
+
+# Señales muy peruanas: permiten aceptar una marca corta aunque vaya pegada a otras letras
+SENALES_PE = ["zonasegura", "zona-segura", "zonabcp", "peru", "reactiva"]
+
+MARCAS_PE = MARCAS_PE_FUERTES + MARCAS_PE_CORTAS + MARCAS_MULTINACIONALES
 
 # Hostings gratuitos donde miles de sitios comparten dominio registrado.
 HOSTING_COMPARTIDO = {"pages.dev", "vercel.app", "github.io", "blogspot.com",
@@ -53,8 +61,16 @@ def grupo(h: str) -> str:
 
 
 def candidata_peru(h: str) -> bool:
-    return h.endswith(".pe") or any(m in h for m in MARCAS_PE)
-
+    palabras = [t for t in re.split(r"[^a-z]+", h) if t]
+    if any(m in h for m in MARCAS_PE_FUERTES):
+        return True
+    if any(m in palabras for m in MARCAS_PE_CORTAS):
+        return True
+    if any(m in h for m in MARCAS_MULTINACIONALES):
+        return h.endswith(".pe") or "peru" in h or "pe" in palabras
+    if any(m in h for m in MARCAS_PE_CORTAS) and any(s in h for s in SENALES_PE):
+        return True
+    return False
 
 def entropia(s: str) -> float:
     if not s:
