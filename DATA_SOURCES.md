@@ -17,3 +17,4 @@ Completar una fila por cada descarga. Sin esto el estudio no es reproducible.
 - El filtro por marca en el hostname subestima el phishing peruano que no nombra la marca.
 - Hay campañas masivas casi idénticas; por eso la división train/test es por grupo.
 - Algunas entradas de los feeds son ruido (clones de práctica en github.io, por ejemplo).
+- Hosts de BBVA o Scotiabank sin señal explícita de Perú quedan fuera del subconjunto peruano, aunque algunos podrían ser de Perú
