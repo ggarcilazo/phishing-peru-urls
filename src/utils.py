@@ -24,7 +24,10 @@ MARCAS_PE = MARCAS_PE_FUERTES + MARCAS_PE_CORTAS + MARCAS_MULTINACIONALES
 # Hostings gratuitos donde miles de sitios comparten dominio registrado.
 HOSTING_COMPARTIDO = {"pages.dev", "vercel.app", "github.io", "blogspot.com",
                       "weebly.com", "netlify.app", "workers.dev", "framer.app",
-                      "lovable.app", "square.site", "backblazeb2.com"}
+                      "lovable.app", "square.site", "backblazeb2.com",
+                      "glitch.me", "web.app", "firebaseapp.com", "repl.co",
+                      "000webhostapp.com", "pantheonsite.io", "duckdns.org",
+                      "herokuapp.com", "azurewebsites.net", "surge.sh"}
 
 TLD_RIESGO = {"top", "xyz", "sbs", "cfd", "click", "live", "homes", "shop", "lol",
               "icu", "buzz", "cyou", "rest", "work", "tk", "ml", "ga", "cf", "gq"}
