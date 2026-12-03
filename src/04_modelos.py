@@ -8,7 +8,7 @@ import json
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import f1_score, precision_score, recall_score
+from sklearn.metrics import f1_score, precision_score, recall_score, roc_auc_score
 from sklearn.model_selection import GroupShuffleSplit
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
@@ -46,7 +46,12 @@ gss = GroupShuffleSplit(n_splits=1, test_size=0.2, random_state=42)
 tr, te = next(gss.split(df, df["y"], groups=df["grupo"]))
 for nombre, m in modelos().items():
     m.fit(df.iloc[tr][X_cols], df.iloc[tr]["y"])
-    res["A_global_por_grupo"][nombre] = metricas(df.iloc[te]["y"], m.predict(df.iloc[te][X_cols]))
+    y_te = df.iloc[te]["y"]
+    p_te = m.predict(df.iloc[te][X_cols])
+    r = metricas(y_te, p_te)
+    r["fpr"] = float(((p_te == 1) & (y_te == 0)).sum() / max((y_te == 0).sum(), 1))
+    r["auc"] = float(roc_auc_score(y_te, m.predict_proba(df.iloc[te][X_cols])[:, 1]))
+    res["A_global_por_grupo"][nombre] = r
 
 train, test = df[df["peru"] == 0], df[df["peru"] == 1]
 errores = []
