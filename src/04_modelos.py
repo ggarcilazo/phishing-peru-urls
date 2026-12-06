@@ -54,6 +54,9 @@ for nombre, m in modelos().items():
     res["A_global_por_grupo"][nombre] = r
 
 train, test = df[df["peru"] == 0], df[df["peru"] == 1]
+grupos_fuera = set(test["grupo"]) | set(df.loc[df["peru"] == -1, "grupo"])
+train = train[~train["grupo"].isin(grupos_fuera)]   # sin fuga: ningun grupo de la prueba queda en el entrenamiento
+print("Entrenamiento B:", len(train), "filas; prueba B:", len(test), "filas")
 errores = []
 if len(test):
     for nombre, m in modelos().items():

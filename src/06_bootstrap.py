@@ -23,6 +23,9 @@ X_cols = [c for c in df.columns if c not in ("host", "y", "peru", "grupo", "pais
 ctrl = df[df["pais"].notna()].copy()
 df = df[df["pais"].isna()].copy()
 train, test = df[df["peru"] == 0], df[df["peru"] == 1]
+grupos_fuera = set(test["grupo"]) | set(df.loc[df["peru"] == -1, "grupo"])
+train = train[~train["grupo"].isin(grupos_fuera)]   # sin fuga: ningun grupo de la prueba queda en el entrenamiento
+print("Entrenamiento B:", len(train), "filas; prueba B:", len(test), "filas")
 
 
 def modelos():
@@ -87,6 +90,12 @@ for nombre, m in modelos().items():
     lo, hi = ic(sumas[sel].sum(axis=1) / cuentas[sel].sum(axis=1))
     filas.append({"modelo": nombre, "medida": "recall_phishing_peru_por_campana", "n": len(cod),
                   "valor": v.mean(), "ic95_bajo": lo, "ic95_alto": hi, "ic_excluye_0": ""})
+    dud = df[df["peru"] == -1]   # sensibilidad: dudosos contados como phishing peruano
+    if len(dud):
+        v2 = np.concatenate([v, pred(dud)])
+        lo, hi = ic(remuestras(v2))
+        filas.append({"modelo": nombre, "medida": "recall_sensibilidad_con_dudosos", "n": len(v2),
+                      "valor": v2.mean(), "ic95_bajo": lo, "ic95_alto": hi, "ic_excluye_0": ""})
     
 out = pd.DataFrame(filas)
 out.to_csv("results/bootstrap.csv", index=False)
