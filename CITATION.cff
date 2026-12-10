@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Si usa este repositorio, cite el artículo y este archivo."
+title: "phishing-peru-urls: código y etiquetas de validación para el estudio de generalización de clasificadores de URLs de phishing a marcas peruanas"
+authors:
+  - family-names: "Garcilazo López"
+    given-names: "Giovanni Joaquín"
+    orcid: "https://orcid.org/0000-0002-1190-8722"
+    affiliation: "Universidad César Vallejo"
+  - family-names: "Caballero Babilonia"
+    given-names: "Hector Jose"
+    orcid: "https://orcid.org/0000-0003-4578-5756"
+    affiliation: "Universidad César Vallejo"
+license: MIT
+repository-code: "https://github.com/ggarcilazo/phishing-peru-urls"
