@@ -4,9 +4,9 @@ Completar una fila por cada descarga. Sin esto el estudio no es reproducible.
 
 | Fuente | Archivo | Fecha de descarga | Versión/checksum | Licencia o términos | Notas |
 |---|---|---|---|---|---|
-| Phishing.Database | phishing-links-ACTIVE.txt | 2026-11-30 | Versión que mostraba la página ese día | MIT | Solo enlaces activos el día de la descarga. 789 054 URLs, 436 843 hosts únicos |
-| Phishing.Database | ALL-phishing-links.tar.gz | pendiente | pendiente | MIT | Dio error 503; reintentar |
-| Tranco | tranco.csv | 2026-11-DD | Lista 648JX | Revisar en tranco-list.eu | Se usan las primeras 50 000 filas, hasta 300 dominios .pe y 300 por cada control (.cl, .co, .mx, .ar) |
+| Phishing.Database | phishing-links-ACTIVE.txt | 2026-11-29 22:42 (hora de Lima; 2026-11-30 03:42 UTC) | SHA-256 BE4A179B3AC92B7135595B459C2C9867FE681C12209489DD99517DB8407A67C6 (la lista no publica versión) | MIT | Solo enlaces activos el día de la descarga. 789 054 URLs, 436 843 hosts únicos |
+| Phishing.Database | ALL-phishing-links.tar.gz | No se usó | No aplica | MIT | Dio error 503; se trabajó con el archivo ACTIVE |
+| Tranco | tranco.csv | 2026-11-29 23:34 (hora de Lima) | Lista 648JX (https://tranco-list.eu/list/648JX) | Mixta: combina fuentes con licencias distintas; no se redistribuye | Se usan las primeras 50 000 filas, hasta 300 dominios .pe y 300 por cada control (.cl, .co, .mx, .ar) |
 | Semilla peruana | data/external/dominios_peru_legitimos.txt | 2026-11-30 | n/a | Elaboración propia | Verificar a mano cada dominio |
 
 ## Limitaciones conocidas (para la sección del artículo)

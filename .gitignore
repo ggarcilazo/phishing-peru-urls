@@ -230,3 +230,6 @@ data/raw/*
 data/processed/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
+# Lista Tranco derivada (se regenera con src/02) y muestra de trabajo
+data/interim/legitimos.csv
+data/interim/muestra_revision_manual.csv
